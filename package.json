@@ -1,0 +1,76 @@
+{
+  "name": "cdr-plugin-runtime",
+  "version": "1.0.0",
+  "description": "Private CorelDRAW plugin runtime; launched exclusively by the installed CDR docker.",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check electron/main.js && node --check electron/preload.js && node --check electron/renderer/renderer.js && node --check electron/renderer/plugin-ui.js && node --check electron/renderer/image-ui.js && node --check electron/plugin/controller.js && node --check electron/renderer/model-ui.js && node --check electron/plugin/vision-api.js && node --check electron/plugin/image-generation.js && node --check electron/plugin/proof-review.js && node scripts/check-references.cjs",
+    "dist": "electron-builder --win dir --x64",
+    "test": "node --test tests/*.test.js",
+    "native": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File native/build.ps1",
+    "test:native": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-native-isolated.ps1",
+    "test:freeze": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-freeze.ps1",
+    "smoke": "electron . --smoke-test",
+    "payload": "node scripts/payload.js",
+    "installer": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1 -OutputName CDR插件安装器-1.0.exe"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
+    "typescript": "5.9.3"
+  },
+  "build": {
+    "appId": "com.local.cdrtools.plugin",
+    "productName": "CDR Plugin Runtime",
+    "directories": {
+      "output": "runtime-build"
+    },
+    "files": [
+      "electron/**/*",
+      "!electron/plugin/installer.js",
+      "1.ico",
+      "!node_modules/xlsx/**/*.map",
+      "!node_modules/mammoth/mammoth.browser.js",
+      "!node_modules/mammoth/mammoth.browser.min.js",
+      "!node_modules/mammoth/**/*.map",
+      "!node_modules/codepage/**",
+      "!node_modules/pdf-parse/test/**",
+      "!node_modules/pdf-parse/README.md",
+      "!node_modules/pdf-parse/NOTES.md",
+      "!node_modules/pdf-parse/QUICKSTART.js",
+      "!node_modules/**/*.md",
+      "!node_modules/**/*.map",
+      "!node_modules/**/types/**",
+      "!node_modules/xlsx/dist/xlsx.full.min.js",
+      "!node_modules/xlsx/dist/xlsx.extendscript.js",
+      "!node_modules/xlsx/dist/xlsx.core.min.js",
+      "!node_modules/xlsx/dist/xlsx.mini.min.js",
+      "!node_modules/xlsx/dist/xlsxworker.js",
+      "!node_modules/xlsx/dist/cpexcel.full.mjs"
+    ],
+    "extraResources": [
+      {
+        "from": "1.ico",
+        "to": "1.ico"
+      },
+      {
+        "from": "native/bin/CdrTools.Watchdog.exe",
+        "to": "CdrTools.Watchdog.exe"
+      }
+    ],
+    "win": {
+      "icon": "1.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        "dir"
+      ]
+    }
+  },
+  "dependencies": {
+    "mammoth": "^1.12.0",
+    "pdf-parse": "1.1.1",
+    "xlsx": "^0.18.5"
+  }
+}

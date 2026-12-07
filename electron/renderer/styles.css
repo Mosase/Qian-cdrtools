@@ -1,0 +1,1399 @@
+:root {
+  color-scheme: light;
+  --radius: 10px;
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface-soft: #f5f5f7;
+  --surface-muted: #ebebed;
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --line: #d2d2d7;
+  --line-strong: #b8b8bd;
+  --accent: #0071e3;
+  --accent-hover: #0058b0;
+  --accent-soft: #e8f2fe;
+  --danger: #ff3b30;
+  --warning: #ff9500;
+  --ok: #34c759;
+  --content-font-size: 14px;
+  --content-font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+body.dark {
+  color-scheme: dark;
+  --bg: #1c1c1e;
+  --surface: #2c2c2e;
+  --surface-soft: #242426;
+  --surface-muted: #3a3a3c;
+  --text: #f5f5f7;
+  --muted: #98989d;
+  --line: #38383a;
+  --line-strong: #48484a;
+  --accent: #0a84ff;
+  --accent-hover: #409cff;
+  --accent-soft: #123457;
+  --danger: #ff453a;
+  --warning: #ff9f0a;
+  --ok: #32d74b;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--bg);
+  font: 14px/1.42 -apple-system, BlinkMacSystemFont, "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  min-width: 0;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: var(--surface);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 130ms ease, border-color 130ms ease, color 130ms ease, transform 100ms ease, box-shadow 130ms ease;
+}
+
+button:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-muted);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.primary {
+  color: #ffffff;
+  border-color: var(--accent);
+  background: var(--accent);
+  font-weight: 500;
+}
+
+.primary:hover {
+  color: #ffffff;
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--line-strong);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--muted);
+  background-clip: padding-box;
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.app-shell {
+  width: 100vw;
+  height: 100vh;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  padding: 6px;
+  gap: 6px;
+}
+
+.utility-bar,
+.tabs,
+.content {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.utility-bar {
+  display: grid;
+  grid-template-columns: auto minmax(12px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 4px;
+  box-shadow: var(--shadow);
+}
+
+.pin-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.pin-control input,
+.check-tools label input,
+.inline-check input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--accent);
+}
+
+.utility-actions {
+  min-width: 0;
+  display: grid;
+  grid-column: 3;
+  grid-template-columns: repeat(3, 66px);
+  gap: 4px;
+  justify-content: end;
+}
+
+.utility-actions button {
+  padding: 0 4px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.tab {
+  height: 30px;
+  padding: 0 4px;
+  border-color: transparent;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+}
+
+.tab.active,
+.settings-tab.active {
+  color: var(--text);
+  border-color: var(--surface);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.settings-tabs {
+  padding: 3px;
+  background: var(--surface-muted);
+  border-radius: var(--radius);
+}
+
+.settings-tab {
+  height: 30px;
+  border-color: transparent;
+  border-radius: 7px;
+  background: transparent;
+}
+
+.content {
+  min-height: 0;
+  overflow: hidden;
+  padding: 8px;
+  box-shadow: var(--shadow);
+}
+
+.panel {
+  display: none;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.panel.active {
+  display: block;
+  animation: panel-in 150ms ease both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.calc-stack {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(72px, calc(var(--split-ratio, 0.36) * 100%)) 8px minmax(72px, 1fr);
+  gap: 5px;
+}
+
+.calc-pane {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 5px;
+}
+
+.calc-input-pane {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.splitter {
+  min-height: 8px;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, transparent 0 3px, var(--line-strong) 3px 5px, transparent 5px 100%);
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.splitter:hover,
+.splitter:active {
+  background: linear-gradient(180deg, transparent 0 2px, var(--accent) 2px 6px, transparent 6px 100%);
+}
+
+.pane-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.pane-title b {
+  font: inherit;
+}
+
+.pane-title span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.calc-result-pane {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.calc-result-title {
+  display: none;
+}
+
+#calcStatusText.ok {
+  color: var(--ok);
+}
+
+#calcStatusText.bad {
+  color: var(--danger);
+}
+
+textarea,
+input,
+select {
+  min-width: 0;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+}
+
+textarea {
+  min-height: 0;
+  resize: none;
+  padding: 9px;
+  font: var(--content-font-size)/1.52 var(--content-font-family);
+}
+
+input,
+select {
+  height: 30px;
+  padding: 0 8px;
+}
+
+.calc-controls {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+
+.plate-row,
+.size-start-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.compact-field {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.compact-field input {
+  height: 24px;
+  padding: 0 5px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.plate-row {
+  grid-template-columns: auto 4.5ch;
+}
+
+.size-start-row {
+  grid-template-columns: auto 5.5ch;
+}
+
+.plate-row input,
+.size-start-row input {
+  width: 100%;
+}
+
+.compact-field input::-webkit-outer-spin-button,
+.compact-field input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.plate-row span,
+.size-start-row span,
+.half-size-row span {
+  white-space: nowrap;
+}
+
+.half-size-row {
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.half-size-row input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--accent);
+}
+
+.button-row,
+.calc-buttons {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.calc-buttons {
+  grid-column: 1 / -1;
+}
+
+.button-row button,
+.calc-buttons button {
+  padding: 0 2px;
+  font-size: 12px;
+}
+
+.check-panel,
+.ocr-panel,
+.proof-panel {
+  display: none;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: 7px;
+}
+
+.proof-panel.active {
+  grid-template-rows: auto auto auto minmax(100px, 1fr);
+  overflow: auto;
+  gap: 5px;
+}
+
+.ocr-panel.active,
+.proof-panel.active {
+  display: grid;
+}
+
+/* 校对面板：工具条 / 设置折叠 / 进度条 / 状态行按需出现，结果区吃满剩下的高度并自己
+   滚动。用 flex 而不是网格——进度条和状态行没内容时是 hidden，隐藏的子项不占网格行，
+   行数和子项数一旦对不上，1fr 就会落到空行上，结果区反而缩回内容高度。 */
+.check-panel.active {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.check-panel.active > * {
+  flex: 0 0 auto;
+}
+
+.check-panel.active > .check-result-view {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* 没内容的进度条 / 状态行 / 结果区整块收起，不在面板上留空位。 */
+.check-panel [hidden] {
+  display: none !important;
+}
+
+.check-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.check-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 5px;
+}
+
+/* Each row of check controls fills the full strip evenly. */
+.check-row > button,
+.check-row > select,
+.check-row > label {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+}
+
+.check-tools label,
+.inline-check {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--accent);
+}
+
+/* 用户反馈：「上一条 / 下一条 / 状态」那一排整个去掉。状态改成结果区上面一条独立的
+   细行，没话说的时候整行 hidden，不在空面板上留占位文字。 */
+/* 宿主侧的持续性提醒（目前只有"快捷键被占用/格式无效"）。它和面板无关，所以放在
+   标签栏之上，任何面板都看得见；没内容时整行 hidden，不占位。 */
+.host-notice {
+  margin: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.host-notice[hidden] {
+  display: none;
+}
+
+.check-status {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.muted-line,
+.empty-state {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result-text,
+.result-stream,
+.calc-output {
+  height: 100%;
+  min-height: 0;
+}
+
+.check-result-view {
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+  font: var(--content-font-size)/1.5 var(--content-font-family);
+}
+
+.check-result-view pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.check-summary,
+.check-section-title {
+  margin-bottom: 5px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.check-section-title {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.check-line {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 4px;
+  min-height: 22px;
+  align-items: start;
+  padding: 2px 4px;
+  border-radius: var(--radius);
+}
+
+.check-line span {
+  color: var(--muted);
+  text-align: right;
+}
+
+.check-line b {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.check-line.missing {
+  color: var(--danger);
+}
+
+.check-line.missing span {
+  color: var(--danger);
+}
+
+/* 第五轮 T2：三档颜色要分得开——绿（匹配，无额外 class）/ 黄（仅部分一致）/
+   红（待核对，.check-line.missing）。 */
+.check-line.partial {
+  color: var(--warning);
+}
+
+.check-line.partial span {
+  color: var(--warning);
+}
+
+.check-line.current {
+  outline: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--danger) 11%, transparent);
+}
+
+/* 用户反馈：错的那几条要能像原来底下那份「当前 CDR 文字」清单一样，点一下就在 CDR 里
+   定位过去。可点的是 .check-line[data-missing-index]，所以指针样式挂在它身上。 */
+.check-line[data-missing-index] {
+  cursor: pointer;
+}
+
+.check-line[data-missing-index]:hover {
+  background: var(--accent-soft, color-mix(in srgb, var(--accent) 12%, transparent));
+}
+
+/* 结果末尾的一句「校对完成 · 耗时 x.x 秒」。 */
+.check-elapsed {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.check-muted {
+  color: var(--muted);
+}
+
+/* 第四轮 M4：AI 校对给每条待核对项附一句理由（uncertain 再加"待确认"标签）。
+   .check-line 是 28px/1fr 两列 grid，理由是块级内容，只能当第三个 grid 子项、用
+   grid-column 撑满整行，不能塞进行内的 <b> 里。 */
+.check-reason {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: normal;
+  margin: 0 0 4px 18px;
+}
+
+.check-tag {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--warning) 25%, transparent);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* 第五轮 T2：主稿里从头到尾没出现过的内容，汇总在结果最上面。 */
+.check-hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 2px 0 6px;
+  white-space: normal;
+}
+
+.calc-output {
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+  font: var(--content-font-size)/1.52 var(--content-font-family);
+}
+
+.calc-output pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.layout-result {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.layout-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 0 4px;
+}
+
+.layout-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 10px;
+  margin-bottom: 2px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.layout-summary span {
+  white-space: nowrap;
+}
+
+.layout-rule {
+  height: 0;
+  margin: 2px 0 4px;
+  overflow: hidden;
+  border-top: 1px dashed var(--muted);
+  opacity: 0.9;
+}
+
+.layout-table {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.layout-head-row,
+.layout-row {
+  display: grid;
+  grid-template-columns: 40px minmax(54px, 0.84fr) minmax(48px, 0.78fr) minmax(58px, 0.86fr) minmax(52px, 0.8fr);
+}
+
+.layout-head,
+.layout-cell {
+  min-width: 0;
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 1px 4px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: horizontal-tb;
+}
+
+.layout-head {
+  min-height: 30px;
+  color: var(--text);
+  background: var(--surface-muted);
+  font-weight: 600;
+}
+
+.layout-head:last-child,
+.layout-cell:last-child {
+  border-right: 0;
+}
+
+.layout-row:last-child .layout-cell {
+  border-bottom: 0;
+}
+
+.layout-size-input {
+  width: 100%;
+  height: 22px;
+  padding: 0 0 0 2px;
+  border: 0;
+  color: var(--danger);
+  background: transparent;
+  font-weight: 600;
+  text-align: left;
+  writing-mode: horizontal-tb;
+}
+
+.layout-total-input,
+.layout-result-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layout-total-input {
+  width: 100%;
+  height: 22px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.layout-total-input::-webkit-outer-spin-button,
+.layout-total-input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.layout-result-value,
+.layout-print {
+  color: var(--text);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.layout-total-qty.bad {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.layout-qty-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.layout-qty {
+  width: 36px;
+  height: 22px;
+  padding: 0 3px;
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 24%, var(--line));
+  background: color-mix(in srgb, var(--danger) 5%, var(--surface));
+  text-align: center;
+  font-weight: 600;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.layout-qty::-webkit-outer-spin-button,
+.layout-qty::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.layout-copy-bar {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  margin: auto -6px -6px;
+  padding: 3px 6px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+
+.layout-copy-bar button {
+  height: 24px;
+  padding: 0 7px;
+  font-size: 12px;
+}
+
+.layout-copy-status {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ok);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.proof-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.proof-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.proof-actions button {
+  padding: 0 5px;
+}
+
+/* 第六轮 W5：生图下方那 6 个按钮的宽度原来随文字长短各不相同（"取消" vs
+   "选择矢量图导回"），三行之间也对不齐；而且这条规则以前只写在 embedded.css 里，
+   独立窗口模式下连 flex 都没有。搬到这里，两种模式一致。 */
+.image-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 5px;
+  margin: 7px 0;
+}
+
+/* 第六轮 W6：功能面板里的"一行按钮"此前三个面板三套规则（.check-row 等分、
+   .proof-actions 自然宽度、.image-actions 几乎没有），看着就是没对齐。统一成等分、
+   等高、同一个间距。.feature-model-picker 有自己的宽度规则（见下面那几条），是
+   label 不是 button，不会被这里波及。 */
+.proof-actions > button,
+.image-actions > button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 30px;
+}
+
+.proof-check {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  background: var(--surface-soft);
+  white-space: nowrap;
+}
+
+.proof-check input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--accent);
+}
+
+.jump-strip {
+  min-height: 19px;
+  display: flex;
+  justify-content: flex-start;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.jump-strip button {
+  min-width: 22px;
+  width: auto;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 5px;
+}
+.field span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.result-stream {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+  padding: 6px;
+  font-family: var(--content-font-family);
+}
+
+.result-block {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 6px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.result-block button {
+  width: fit-content;
+}
+
+.result-block pre {
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: var(--content-font-size)/1.5 var(--content-font-family);
+}
+
+.result-title {
+  font-weight: 600;
+}
+
+.proof-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.proof-title span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.proof-table {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) minmax(42px, auto);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 12px;
+  line-height: 1.32;
+}
+
+.proof-pair {
+  display: contents;
+}
+
+.proof-head,
+.proof-index,
+.proof-cell,
+.proof-reason,
+.proof-empty {
+  min-width: 0;
+  padding: 4px 5px;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  white-space: pre-wrap;
+  writing-mode: horizontal-tb;
+}
+
+.proof-head {
+  color: var(--muted);
+  background: var(--surface-muted);
+  font-weight: 600;
+}
+
+.proof-index {
+  color: var(--muted);
+  text-align: right;
+}
+
+.proof-pair.bad > .proof-index,
+.proof-pair.bad > .proof-cell,
+.proof-pair.bad > .proof-reason {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.proof-reason {
+  text-align: center;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.proof-pair.ok > .proof-reason {
+  color: var(--ok);
+  font-size: 14px;
+}
+
+.proof-pair.bad > .proof-reason {
+  font-size: 12px;
+  text-align: left;
+}
+
+.proof-empty {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  text-align: center;
+}
+
+.empty-state {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  text-align: center;
+  white-space: normal;
+}
+
+.check-error {
+  overflow-wrap: anywhere;
+  color: var(--danger);
+}
+
+.ocr-panel.active {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.feature-model-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.feature-model-picker span {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.feature-model-picker select {
+  min-width: 84px;
+  max-width: 170px;
+  height: 28px;
+  padding: 0 4px;
+}
+.proof-actions .feature-model-picker select {
+  flex: 1;
+  max-width: none;
+  width: 100%;
+}
+
+.proof-actions .feature-model-picker {
+  flex: 1 1 130px;
+}
+
+[data-panel='imagegen'] > .feature-model-picker {
+  display: flex;
+  width: 100%;
+}
+
+[data-panel='imagegen'] > .feature-model-picker select {
+  flex: 1;
+  max-width: none;
+}
+
+.ocr-action-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 5px;
+}
+
+.ocr-action-row button {
+  width: 100%;
+  padding: 0 4px;
+}
+
+.ocr-notice {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 2px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ocr-notice:empty {
+  display: none;
+}
+
+.ocr-notice.ok {
+  color: var(--ok);
+}
+
+.ocr-notice.bad {
+  color: var(--danger);
+}
+
+.ocr-result-list {
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  overflow: auto;
+}
+
+.ocr-result-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 5px;
+}
+
+.ocr-result-row button {
+  height: 30px;
+  padding: 0 6px;
+}
+
+.settings-panel.active {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings-head h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.settings-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.settings-pages {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.settings-page {
+  display: none;
+  height: 100%;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.settings-page.active {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+fieldset {
+  margin: 0;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+}
+
+.general-fieldset {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+
+.general-fieldset .field {
+  grid-template-columns: minmax(78px, auto) minmax(0, 1fr);
+  align-items: center;
+}
+
+.general-fieldset .inline-check {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.model-field,
+.reasoning-field {
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}
+
+.model-picker,
+.reasoning-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px;
+  gap: 5px;
+}
+
+.reasoning-picker {
+  grid-template-columns: minmax(0, 1fr) 78px;
+}
+
+.model-picker button,
+.reasoning-picker button {
+  height: 30px;
+  padding: 0 5px;
+}
+
+legend {
+  padding: 0 5px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.save-settings {
+  width: 100%;
+}
+
+@media (max-width: 390px) {
+  button {
+    font-size: 12px;
+  }
+
+  .calc-buttons button {
+    font-size: 11px;
+  }
+
+  .calc-controls {
+    grid-template-columns: auto auto auto minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .plate-row,
+  .size-start-row {
+    gap: 4px;
+  }
+
+  .half-size-row {
+    justify-content: start;
+  }
+
+  .calc-buttons {
+    grid-column: 1 / -1;
+  }
+
+  .layout-head-row,
+  .layout-row {
+    grid-template-columns: 38px minmax(50px, 0.82fr) minmax(44px, 0.72fr) minmax(54px, 0.88fr) minmax(50px, 0.78fr);
+  }
+
+  .layout-head,
+  .layout-cell {
+    min-height: 30px;
+    padding: 1px 2px;
+    font-size: 14px;
+  }
+
+  .layout-qty {
+    width: 34px;
+  }
+
+  .layout-copy-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .layout-copy-status {
+    grid-column: 1 / -1;
+  }
+
+  .proof-actions {
+    display: flex;
+  }
+
+}
+
+@media (max-width: 330px) {
+  .calc-controls {
+    grid-template-columns: auto auto auto;
+  }
+
+  .half-size-row {
+    height: 20px;
+  }
+
+  .compact-field {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 620px) {
+  .app-shell {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .content {
+    padding: 10px;
+  }
+
+  .check-tools {
+    gap: 6px;
+  }
+
+  .check-row {
+    gap: 6px;
+  }
+
+}
+
+/* 用户反馈：数据页的"打开…文件夹"按钮排一行，等高、可换行，别挤在一起。 */
+.data-folders { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 6px 0; }
+.data-folders button { height: 30px; width: 100%; }

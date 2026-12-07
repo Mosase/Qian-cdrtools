@@ -1,0 +1,30 @@
+.plugin-panel{overflow:auto}.plugin-panel h2{font-size:14px;margin:0 0 6px}.plugin-panel p{line-height:1.6;font-size:12px;overflow-wrap:anywhere}.plugin-field{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:4px 0}.plugin-field span{flex:1 1 auto;font-size:12px}.plugin-field input:not([type=checkbox]){width:120px;min-width:0;padding:5px}.plugin-field select{width:auto;min-width:100px;max-width:100%;padding:5px}.same-fields{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0;font-size:12px}.same-size-field{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.same-size-field span{flex:none}.same-size-field select{min-width:104px;font-size:12px}.tool-actions{display:flex;gap:6px;position:sticky;bottom:0;background:var(--bg,#f3f5f8);padding:4px 0;z-index:1}#toolSelect{width:100%;font-size:14px;padding:8px}button:disabled{opacity:.48;cursor:not-allowed}.tabs{overflow-x:auto!important}.tab{min-width:48px!important;padding-left:6px!important;padding-right:6px!important}.proof-pair.uncertain{background:color-mix(in srgb, var(--warning) 22%, transparent)}.proof-reason{font-size:11px}.ocr-block{white-space:pre-wrap;border:1px solid #d2d9e2;border-radius:4px;padding:8px;user-select:text;cursor:copy;overflow-wrap:anywhere}.ocr-result-row{display:block!important;border-bottom:1px solid #d2d9e2;padding:7px!important}.ocr-result-row:first-child{border-top:1px solid #d2d9e2}
+.ocr-result-row .ocr-blocks{display:grid;gap:2px;margin:3px 0}
+.ocr-replace-row{display:grid;grid-template-columns:minmax(96px,45%) minmax(0,1fr);gap:4px;align-items:stretch}
+.ocr-replace-row .ocr-replace-input{height:26px;min-height:26px;padding:1px 6px;font-size:12px}
+.ocr-replace-row .ocr-block{padding:2px 6px;line-height:22px;display:flex;align-items:center;min-height:26px}
+.ocr-actions{display:flex;gap:5px;margin-top:4px;align-items:center;flex-wrap:wrap}
+.ocr-actions select{height:26px;padding:1px 4px}
+.ocr-actions button{height:26px;padding:0 8px}.bad{color:var(--danger)}
+
+.plugin-panel p{margin:5px 0;line-height:1.4}
+.plugin-field input:not([type=checkbox]),.plugin-field select{height:26px;padding:2px 5px}.plugin-field input[type=checkbox]{width:14px;height:14px;margin:0}
+.cdr-embedded [data-panel=tools]>h2{display:none}
+.group-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-width:320px;margin:4px auto}
+.group-row .plugin-field{display:grid;gap:1px;margin:0;text-align:center}
+.group-row .plugin-field span{font-size:11px;line-height:15px}
+.group-row .plugin-field input{width:100%;text-align:center}
+.group-head{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-width:320px;margin:4px auto;align-items:end}
+.group-head .plugin-field{display:grid;gap:1px;margin:0;text-align:center}
+.group-head .plugin-field span{font-size:11px;line-height:15px}
+.group-head .plugin-field :is(input,select){width:100%;min-width:0;flex:none;text-align:center}
+.group-head #tool-distance{border-color:var(--accent);background:var(--accent-soft)}
+.same-scope-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}
+.same-scope-row .plugin-field{margin:4px 0}
+.same-scope-row .plugin-field select{width:100%;min-width:0;flex:1}
+.same-scope-row .plugin-field input[type=number]{width:100%;flex:1}
+.layout-mode-row .plugin-field{margin:4px 0}
+.layout-mode-row .plugin-field select{width:100%;min-width:0;flex:1}
+#pluginNotice:empty{display:none}
+.tool-actions button{flex:1}
+.same-fields input{height:14px;width:14px;margin:0 4px 0 0}

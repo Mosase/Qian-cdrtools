@@ -1,0 +1,5 @@
+#toolSelect { height:auto; min-height:36px; }
+.plugin-field input:disabled { opacity:.45; }
+.plugin-panel .plugin-field select { height:auto; min-height:28px; }
+.settings-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.settings-page p { font-size:12px; line-height:1.6; }

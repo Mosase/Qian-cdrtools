@@ -1,0 +1,23 @@
+/* P2: 青蓝 Fluent 几何 token（方案 G 的分段折叠组件已按反馈整体去掉，见下方说明）。
+   颜色 token 在 embedded.css 的 [data-corel-theme] 四组里定义；这里只放几何尺寸，作用域
+   一律限定在 .cdr-embedded 内，不影响桌面壳（styles.css）。 */
+.cdr-embedded{
+ --fx-radius:6px;
+}
+
+/* P2-4: 统一排版箭头，比原来的 ➜ 粗、比 ⬇ 细。 */
+.cdr-embedded .fx-arrow{width:1em;height:1em;vertical-align:-2px;flex:0 0 auto;color:var(--accent)}
+
+/* P2-7: 生图进度条。reading/uploading 是确定态（有限的几步，直接用固定宽度示意进
+   度）；generating 服务端不给真实进度，用条纹动画表达“正在跑”而不是编造百分比。 */
+.cdr-embedded .imagegen-progress{height:6px;border-radius:3px;background:var(--surface-muted);overflow:hidden;margin:2px 0}
+.cdr-embedded .imagegen-progress-bar{height:100%;width:18%;background:var(--accent);border-radius:inherit;transition:width .3s ease}
+.cdr-embedded .imagegen-progress-bar[data-stage="uploading"]{width:45%}
+.cdr-embedded .imagegen-progress-bar[data-stage="generating"]{width:100%;background-image:repeating-linear-gradient(135deg,var(--accent) 0 10px,var(--accent-hover) 10px 20px);background-size:28px 28px;animation:imagegen-stripes 1s linear infinite}
+@keyframes imagegen-stripes{from{background-position:0 0}to{background-position:-28px 0}}
+@media (prefers-reduced-motion:reduce){
+ .cdr-embedded .imagegen-progress-bar[data-stage="generating"]{animation:none;background-image:none}
+}
+/* 用户反馈：原图预览 88px、生成结果 220px，同一张图上下摆着一小一大，没法比对。
+   两者用同一个尺寸上限——宽高比相同时就会显示成一样大，一眼能看出改了什么。 */
+.cdr-embedded #imageSource,.cdr-embedded #generatedPreview{display:block;max-width:100%;max-height:160px;margin:2px 0;border-radius:var(--fx-radius);border:1px solid var(--line)}

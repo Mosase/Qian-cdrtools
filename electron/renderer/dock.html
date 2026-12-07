@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CDR Tools Dock</title>
+  <!--
+    P3/C 组 (docs/development-plan-2026-09-08 §P3、2026-09-09 §C): the "chrome view" for a
+    docking container — a 26px WebContentsView drawn above the member feature windows,
+    showing the tab strip. Loaded by electron/plugin/dock.js's DockManager for every
+    dock-enabled container, including a solo (one-member) one — see that file's header
+    for why (P3-2: independent and combined windows are the same code path).
+
+    2026-09-09 反馈简化：去掉了 1:1/1:2/2:1 比例按钮、⇅ 标签/堆叠切换按钮、⊞ 组合下拉和
+    每个标签的 ⇱ 拆出按钮——改成像 Illustrator 一样直接拖拽标签：拖到另一个容器的任意
+    位置都合并为标签（同一批反馈取消了拖到正文上/下半合并为上下堆叠的落点），拖到任何
+    窗口之外拆成独立窗口。
+    标签条本身是独立的 WebContentsView，HTML5 的 dragover/drop 不跨 view，所以改成指针
+    事件 + 主进程按屏幕坐标做几何命中判定（见 dock.js 的 hitTest/applyDrop）。
+    拖拽在真实 CDR 里未经验证，保底通路是标签的右键菜单（拆出/与…组合），由主进程用
+    原生 Menu 弹出，不依赖这个 view 自己渲染下拉。
+
+    2026-09-09 第三轮（H1/H2）：整条 bar 现在都能拖（不再只有最右侧 26px 的抓手）——
+    只有 1 个功能时，抓哪儿都是在拖这个窗口；多个功能组合时，拖标签仍是拖那一个功能，
+    拖空白/按钮区背景是拖整个窗口（成员一起走）。落点判定统一交给主进程的 hitTest，只有
+    落在对方标题条上才合并，落在正文上不合并。抓手换成了「— ✕」最小化/关闭两个按钮
+    （不加最大化）。
+
+    2026-09-09 第四轮（N1-N3）：反馈"多个功能组合后点标签名切不了"——根因是上面 H1 的
+    整条 bar pointerCapture 吞掉了落在子元素（标签）上的 click（见下面 wireTab 的注释）。
+    顺带按反馈简化拖拽语义：拖动不再区分"拖一个标签"和"拖整个窗口"两种模式，一律是移动
+    整个窗口，只有落到别的窗口标题条上才合并；拖到空白处不再拆分（拆分只走右键菜单）。
+    标签名右边的 ✕（隐藏单个标签）也一并去掉——关闭统一走条右上角的「— ✕」。
+  -->
+  <style>
+    :root{color-scheme:light dark;--bg:#242A31;--surface:#1F242A;--surface-2:#2E353D;--text:#E8EDF3;--muted:#9AA5B2;--line:#2E353D;--accent:#4CA3F0}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:12.5px "Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",sans-serif;user-select:none;overflow:hidden}
+    .dock-bar{height:26px;display:flex;align-items:stretch;gap:0;background:var(--surface-2);position:relative;cursor:move}
+    .dock-tabs{display:flex;flex:1 1 auto;min-width:0;overflow:hidden}
+    .dock-tab{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px;border-right:1px solid var(--line);white-space:nowrap;cursor:grab;color:var(--muted);position:relative}
+    .dock-tab:last-child{border-right:0}
+    .dock-tab.active{color:var(--text);background:var(--surface);box-shadow:inset 0 -2px 0 var(--accent)}
+    .dock-tab-title{flex:0 1 auto;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis}
+    /* C3 步骤 7：跨 view 画高亮很麻烦，落点提示画在这条 26px 的标签条自己身上——
+       2026-09-09 反馈（E3）取消了上/下堆叠落点，只剩"整条高亮＝合并为标签"一种。 */
+    .dock-bar.drop-tabs{background:var(--accent);opacity:.9}
+    /* H2：抓手（.dock-grip）不再需要——整条 bar 都能拖了——换成最小化/关闭按钮。 */
+    .dock-actions{flex:0 0 auto;display:flex;align-items:stretch}
+    .dock-actions button{width:26px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:12px}
+    .dock-actions button:hover{background:var(--surface);color:var(--text)}
+    /* 第六轮 X1（＝第五轮 Q4a）：dock.html 是全项目唯一没覆盖焦点轮廓的页面，#dockMin
+       拿到焦点时露出的是 Blink 写死的默认焦点环 #E59700（实测 -webkit-focus-ring-color
+       求值结果），就是用户报的"最小化上面有一圈橙色"——和系统强调色无关（本机是
+       #0078D4 蓝）。
+       用户反馈追加：换成蓝框之后仍然是"一个框"，明确要求不要框。所以焦点一律不画轮廓；
+       键盘走到按钮上时改用和 hover 一样的底色变化来提示，不占任何边框像素。 */
+    .dock-actions button:focus,.dock-actions button:focus-visible{outline:none}
+    .dock-actions button:focus-visible{background:var(--surface);color:var(--text)}
+    #dockClose:hover{background:#C42B1C;color:#fff}
+  </style>
+</head>
+<body>
+  <div class="dock-bar" id="dockBar" role="tablist" aria-label="已组合的功能">
+    <div class="dock-tabs" id="dockTabs"></div>
+    <div class="dock-actions">
+      <button id="dockMin" type="button" title="最小化">—</button>
+      <button id="dockClose" type="button" title="关闭窗口">✕</button>
+    </div>
+  </div>
+  <script>
+    let lastState = { members: [], active: null, mode: 'tabs', solo: true };
+    // 第四轮 N3：拖动一律是"移动窗口"，落到别的窗口标题条上才合并；拖出去不再拆分
+    // （拆分只走右键菜单），所以不再需要区分 tab / window 两种拖拽模式（H1 的旧注释
+    // 已过时并删除）。`key` 是拖动开始时的活动成员（lastState.active），用于上报
+    // dragDrop 的落点；`tabEl` 是指针实际按下的那个标签元素，只用于判断"这是不是一次
+    // 单击"（见 pointerup），两者不再是同一回事——N1 就是踩了这个区别的坑。
+    let drag = null; // {key, tabEl, pointerId, startX, startY, dragging, raf, lastX, lastY}
+    const bar = document.getElementById('dockBar');
+
+    function escapeHtml(text) { return String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+    function renderTabs() {
+      const { members, active } = lastState;
+      const tabs = document.getElementById('dockTabs');
+      tabs.innerHTML = members.map(m => `
+        <div class="dock-tab${m.key === active ? ' active' : ''}" data-key="${m.key}" role="tab" aria-selected="${m.key === active}">
+          <span class="dock-tab-title">${escapeHtml(m.title || m.key)}</span>
+        </div>`).join('');
+      tabs.querySelectorAll('.dock-tab').forEach(wireTab);
+    }
+
+    // 第四轮 N1：click 监听删掉了——指针捕获（见下面 pointerdown 的 bar.setPointerCapture）
+    // 期间 Chromium 会把兼容鼠标事件（含 click）重定向到捕获元素 bar 本身，标签是 bar 的
+    // 子元素、不在这条重定向路径上，挂在标签上的 click 永远不会触发。切换标签因此改到
+    // pointerup 里做（没越过起拖阈值 = 单击）。右键菜单不受指针捕获影响，照常挂在标签上。
+    function wireTab(el) {
+      const key = el.dataset.key;
+      el.addEventListener('contextmenu', (event) => { event.preventDefault(); window.dockBridge.tabContextMenu(key); });
+    }
+
+    function clearDropHint() { bar.classList.remove('drop-tabs'); }
+    window.dockBridge.onDropHint(hint => {
+      bar.classList.toggle('drop-tabs', !!(hint && hint.active));
+    });
+
+    // `cancel`: true for Esc/pointercancel (no drop decision, just clean up); false for a
+    // real pointerup, where a completed drag still needs its drop decision sent.
+    function endDrag(cancel) {
+      if (!drag) return;
+      const { key, dragging, lastX, lastY } = drag;
+      clearDropHint();
+      if (dragging) {
+        window.dockBridge.windowDragEnd();
+        // windowDragMove 现在会顺带做落点判定并下发提示（见 main.js），取消时必须用
+        // dragCancel 清掉，不能只交给上面的 clearDropHint()（那只清本地高亮，提示是
+        // 发给目标窗口那条 bar 的，要靠主进程那边收到 dragCancel 才会清）。
+        if (cancel) window.dockBridge.dragCancel();
+        else window.dockBridge.dragDrop({ key, x: lastX, y: lastY, whole: true });
+      }
+      drag = null;
+    }
+
+    bar.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || event.target.closest('button')) return;
+      const tabEl = event.target.closest('.dock-tab');
+      const key = lastState.active;
+      if (!key) return;
+      drag = { key, tabEl, pointerId: event.pointerId, startX: event.screenX, startY: event.screenY, dragging: false, raf: null, lastX: event.screenX, lastY: event.screenY };
+      bar.setPointerCapture(event.pointerId);
+    });
+
+    bar.addEventListener('pointermove', (event) => {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      drag.lastX = event.screenX; drag.lastY = event.screenY;
+      if (!drag.dragging && Math.hypot(event.screenX - drag.startX, event.screenY - drag.startY) > 4) {
+        drag.dragging = true;
+        window.dockBridge.windowDragStart({ x: drag.startX, y: drag.startY });
+      }
+      if (!drag.dragging || drag.raf) return;
+      // 每帧只发最后一个坐标，避免 pointermove 把主进程打成每像素一次 IPC。
+      drag.raf = requestAnimationFrame(() => {
+        drag.raf = null; if (!drag) return;
+        window.dockBridge.windowDragMove({ x: drag.lastX, y: drag.lastY });
+      });
+    });
+
+    bar.addEventListener('pointerup', (event) => {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      bar.releasePointerCapture(event.pointerId);
+      drag.lastX = event.screenX; drag.lastY = event.screenY;
+      // 没越过 4px 阈值 = 单击。指针捕获期间 click 会被重定向到 bar（标签是 bar 的子
+      // 元素，不在传播路径上），所以切换标签必须在这里做，不能靠标签自己的 click。
+      const tapKey = (!drag.dragging && drag.tabEl) ? drag.tabEl.dataset.key : null;
+      endDrag(false);
+      if (tapKey) window.dockBridge.activate(tapKey);
+    });
+
+    bar.addEventListener('pointercancel', () => endDrag(true));
+    // 拖到一半窗口失焦、或用户按 Esc，都要能干净地结束拖拽——否则 pointermove 监听
+    // 永远挂着，标签/窗口会卡在"正在拖拽"的视觉状态里出不来。
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !drag) return;
+      endDrag(true);
+    });
+
+    // 第四轮 O2：.dock-tab 铺满整条 bar、.dock-actions 只占右侧约 52px，此前排除
+    // .dock-actions 之后条上几乎没有"空白区"能弹出这个菜单——O1 去掉"与…组合"后两个
+    // 菜单内容基本一致，.dock-actions 的空白背景（非按钮本身）也算作 bar 右键区即可。
+    bar.addEventListener('contextmenu', (event) => {
+      if (event.target.closest('.dock-tab') || event.target.closest('button')) return;
+      event.preventDefault(); window.dockBridge.barContextMenu();
+    });
+
+    // H2: minimize/close — stopPropagation so a click here is never mistaken for the
+    // start of a background window-drag by the bar-level pointerdown handler above
+    // (which already excludes `button` targets, this is just defense in depth).
+    document.getElementById('dockMin').addEventListener('click', (event) => { event.stopPropagation(); window.dockBridge.minimize(); });
+    // 第六轮 AA6：收起之后整条 bar 只剩标题，双击它展开（和再点一次「▣」等价）——收起
+    // 状态下那个按钮只有 20 来像素，双击标题条是更顺手的那条路。
+    bar.addEventListener('dblclick', (event) => {
+      if (!lastState.collapsed || event.target.closest('button')) return;
+      window.dockBridge.minimize();
+    });
+    document.getElementById('dockClose').addEventListener('click', (event) => { event.stopPropagation(); window.dockBridge.closeWindow(); });
+
+    window.dockBridge.onState(state => {
+      lastState = state; renderTabs();
+      // 第五轮 Q4：「—」的语义从系统最小化改成收起/展开标签条，按钮要跟着状态换字样。
+      const min = document.getElementById('dockMin');
+      // 第六轮 AA：收起 = 吸附到左下角只剩标题条，所以提示词要说清楚它去了哪儿。
+      min.textContent = lastState.collapsed ? '▣' : '—';
+      min.title = lastState.collapsed ? '还原到原来的位置' : '收到左下角（只剩标题条）';
+    });
+  </script>
+</body>
+</html>

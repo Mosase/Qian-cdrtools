@@ -1,0 +1,21 @@
+node_modules/
+build/
+release/
+runtime-build/
+源码交付/
+
+/native/bin/
+/native/lib/
+/tests/artifacts/*
+!/tests/artifacts/.gitkeep
+
+# 本地配置、凭据和诊断产物
+.env
+.env.*
+!.env.example
+config.local.json
+settings.local.json
+CDRToolsPlugin/
+*.log
+*.dmp
+*.zip

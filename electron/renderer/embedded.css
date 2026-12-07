@@ -1,0 +1,261 @@
+/* A single feature surface inside the native Corel docker, not the desktop shell. */
+.cdr-embedded .utility-bar,.cdr-embedded #tabs,.cdr-embedded #toolSelect,.cdr-embedded #backToMainBtn{display:none!important}
+.cdr-embedded .app-shell{padding:0;gap:0;grid-template-rows:minmax(0,1fr);height:100%}
+.cdr-embedded main.content{padding:0;border:0;border-radius:0;min-height:0}
+.cdr-embedded .panel{border:0;border-radius:0;box-shadow:none}
+.cdr-embedded{--radius:3px;--shadow:none;font-size:var(--content-font-size)}
+/* P2-1: 青蓝 Fluent 配色。语义色 --ok/--warning/--danger 不在这四组里，保持 styles.css
+   原值不变——状态色与强调色分开，不要用 --accent 表达成功/警告/危险。 */
+.cdr-embedded[data-corel-theme=dark]{--bg:#1B1F24;--surface:#242A31;--surface-soft:#1F242A;--surface-muted:#2E353D;--text:#E8EDF3;--muted:#9AA5B2;--line:#2E353D;--line-strong:#3D4650;--accent:#4CA3F0;--accent-hover:#79BCF6;--accent-soft:#16324B}
+.cdr-embedded[data-corel-theme=black]{--bg:#121519;--surface:#1A1E23;--surface-soft:#15181C;--surface-muted:#232830;--text:#E8EDF3;--muted:#8F9AA6;--line:#232830;--line-strong:#333B44;--accent:#4CA3F0;--accent-hover:#79BCF6;--accent-soft:#122A40}
+.cdr-embedded[data-corel-theme=medium]{--bg:#C9CFD6;--surface:#E8EDF3;--surface-soft:#D9E0E8;--surface-muted:#CFD6DE;--text:#171A1E;--muted:#4A515A;--line:#B3BCC7;--line-strong:#9AA5B2;--accent:#12599F;--accent-hover:#0D4275;--accent-soft:#DCE7F4}
+.cdr-embedded[data-corel-theme=light]{--bg:#F3F6FB;--surface:#FFFFFF;--surface-soft:#EAF0F8;--surface-muted:#E1E9F4;--text:#1A1D21;--muted:#5A6069;--line:#DCE3ED;--line-strong:#C7D0DC;--accent:#1465B8;--accent-hover:#0F4C8F;--accent-soft:#E4EEF9}
+.cdr-embedded .plugin-panel h2{margin-top:0;font-size:15px}
+.cdr-embedded .settings-tabs{background:var(--bg);border:0;box-shadow:none}
+.cdr-embedded .settings-tabs button{transition:background 130ms ease,border-color 130ms ease,color 130ms ease}
+.cdr-embedded [data-panel=imagegen] p{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+
+/* Native top-level feature windows own their non-client drag/resize area. */
+.cdr-embedded,.cdr-embedded *{-webkit-app-region:no-drag!important}
+.cdr-embedded input,.cdr-embedded textarea{user-select:text!important;pointer-events:auto}
+.cdr-embedded main.content,.cdr-embedded .panel{min-width:0;max-width:100%;background:var(--popup-color,var(--bg))}
+.cdr-embedded .settings-panel{overflow:auto;padding:var(--panel-pad);display:none}
+.cdr-embedded .settings-panel.active{display:flex;flex-direction:column}
+.cdr-embedded .settings-pages{overflow:auto;min-height:0;flex:1 1 0;padding-right:2px}
+.cdr-embedded .settings-page,.cdr-embedded fieldset{min-width:0;max-width:100%}
+.cdr-embedded .field{min-width:0;grid-template-columns:104px minmax(0,1fr)}
+.cdr-embedded .field.inline-check{display:flex;align-items:center;gap:6px;grid-template-columns:none}
+.cdr-embedded .field.inline-check>input[type=checkbox]{flex:0 0 auto;width:14px;height:14px;margin:0}
+.cdr-embedded .field.inline-check>span{flex:1 1 auto;min-width:0;white-space:normal}
+.cdr-embedded .field>input,.cdr-embedded .field>select,.cdr-embedded .field>textarea{min-width:0;max-width:100%;width:100%}
+.cdr-embedded .model-picker,.cdr-embedded .reasoning-picker{min-width:0;display:flex;flex-wrap:wrap}
+.cdr-embedded .model-picker input,.cdr-embedded .model-picker select{min-width:90px;flex:1;width:100px}
+.cdr-embedded .save-settings{position:sticky;bottom:0;min-height:30px;flex-shrink:0}
+.cdr-embedded .settings-tabs{display:flex;flex-wrap:wrap;flex-shrink:0}
+.cdr-embedded .settings-tabs button{flex:1 0 65px}
+.cdr-embedded [hidden]{display:none!important}
+/* 第六轮 W5：.image-actions 的布局挪到 styles.css，两种模式共用一套（原来只有内嵌
+   模式有这条，独立窗口下 6 个按钮连 flex 都没有）。 */
+.imagegen-engine-row{display:flex;gap:8px}
+.imagegen-engine-row .field{flex:1;min-width:0}
+#vectorOutputPath{width:100%;font-size:11px}
+.cdr-embedded .settings-page{height:auto;overflow:visible}
+.cdr-embedded .proof-actions{flex-wrap:wrap}
+.cdr-embedded .settings-panel.active{overflow:hidden}
+
+/* Compact 4.6 layout: content fills the actual Chromium viewport at every DPI. */
+html,body,.cdr-embedded .app-shell{width:100%;height:100%;min-width:0;min-height:0}
+.cdr-embedded .content{width:100%;height:100%;min-width:0;overflow:hidden}
+.cdr-embedded .plugin-field{justify-content:flex-start;gap:6px;margin:3px 0}
+.cdr-embedded .plugin-field span{flex:0 0 auto;white-space:nowrap}
+.cdr-embedded .plugin-field span:empty{display:none}
+.cdr-embedded .plugin-field input[type=number]{flex:none;width:54px;height:23px;padding:1px 3px}
+.cdr-embedded .plugin-field select{width:auto;min-width:96px;max-width:100%;flex:0 1 auto;height:24px;padding:1px 4px}
+.cdr-embedded .group-row{width:100%;max-width:280px;gap:2px 4px;margin:2px auto}
+.cdr-embedded .group-row input[type=number]{width:100%;height:23px}
+.cdr-embedded .group-row .plugin-field{display:grid;justify-content:stretch;margin:0;gap:1px;min-height:0;line-height:1.2}
+.cdr-embedded .group-row .plugin-field span{white-space:nowrap;font-size:11px}
+.cdr-embedded .group-row .plugin-field select{width:100%;min-width:0;padding:1px}
+/* P4-4: 左右mm/上下mm 两格控件统一高度，不再靠继承的不同默认值对齐 */
+.cdr-embedded .group-row :is(input,select){height:23px;box-sizing:border-box}
+.cdr-embedded .group-head{width:100%;max-width:280px;gap:2px 4px;margin:2px auto}
+.cdr-embedded .group-head .plugin-field{display:grid;justify-content:stretch;margin:0;gap:1px;min-height:0;line-height:1.2}
+.cdr-embedded .group-head .plugin-field span{white-space:nowrap;font-size:11px}
+/* 与 .group-row 同款：:is(input,select) 的优先级压不过上面的
+   `.cdr-embedded .plugin-field input[type=number]{width:54px}`（属性选择器多一分），
+   必须用同样带属性选择器的写法才能让"统一 mm"和左右/上下三个框等宽。 */
+.cdr-embedded .group-head input[type=number]{width:100%;height:23px}
+.cdr-embedded .group-head :is(input,select){width:100%;height:23px;box-sizing:border-box;padding:1px}
+.cdr-embedded .tool-actions{padding:3px 0;gap:4px}
+.cdr-embedded .tool-actions button{height:25px}
+.cdr-embedded .feature-model-picker{display:flex;gap:5px;align-items:center;min-width:0;flex:1 1 100%;width:100%;margin:0 0 5px}
+.cdr-embedded .feature-model-picker select{min-width:0;width:100%;flex:1;height:27px}
+.hub-provider-row{display:flex;gap:5px;min-width:0;margin:5px 0}
+.hub-provider-row select{flex:1;min-width:0}
+.model-hub #hubModels{width:100%;height:118px;min-height:80px;white-space:normal}
+.model-hub .hub-help{white-space:normal;overflow-wrap:anywhere;font-size:11px}
+.model-hub .field{grid-template-columns:66px minmax(0,1fr);margin:4px 0}
+.cdr-embedded .settings-tabs{gap:3px}
+.cdr-embedded .settings-tabs button{padding:0 4px;flex:1 0 58px}
+.dimension-controls{font-size:12px;padding:5px 4px}
+.dim-top{display:grid;grid-template-columns:minmax(0,1fr) 45px 52px;gap:6px;align-items:center}
+.dim-top button{height:48px;padding:0 4px}
+.dim-field{display:grid;grid-template-columns:63px minmax(0,1fr);gap:4px;align-items:center;margin:4px 0}
+.dim-field input,.dim-field select{width:100%;min-width:0;height:23px;padding:1px 3px}
+.dim-top .dim-field select{width:78px;font-size:12px}
+.dim-check{display:flex;align-items:center;gap:2px;font-size:11px}
+.dim-auto{display:grid;grid-template-columns:137px 50px;gap:0 9px;align-items:center}
+.dim-auto>label:nth-child(even){display:flex;align-items:center;gap:3px}
+.dimension-controls input[type=checkbox]{width:13px;height:13px;margin:0 3px 0 0}
+.dim-color-row{display:flex;justify-content:space-between;align-items:center;margin:9px 0 12px;gap:4px}
+.dim-color-row label{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.dim-color-row input[type=color]{width:25px;height:24px;padding:1px}
+.dim-placement{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:4px;padding:4px}
+.dim-placement legend{font-size:11px}
+.dim-corners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;align-items:center;column-gap:15px;row-gap:3px;height:78px}
+.dim-corners label{display:flex;min-height:0;overflow:hidden;border:1px solid transparent;cursor:pointer}
+.dim-corners input{position:absolute;opacity:0;width:1px;height:1px}
+.dim-corners svg{display:block;width:100%;height:100%;color:var(--text)}
+.dim-actions{display:flex;flex-direction:column;gap:4px;justify-content:center}
+.dim-actions button{height:24px;padding:0 4px}
+.dim-actions button:first-child{height:24px}
+
+/* Shared surface rhythm across every feature, including native light/dark themes. */
+.cdr-embedded{font-family:var(--content-font-family);--radius:8px;line-height:1.5}
+/* 第四轮 P3：此前工具面板 6px（plugin.css 的 !important）、OCR/图校/校对 8px、
+   计算 0px，三个值不一致。统一到一个变量，改一处全部生效。 */
+.cdr-embedded{--panel-pad:8px}
+.cdr-embedded :is(.plugin-panel,.ocr-panel,.proof-panel,.check-panel,[data-panel=calc]){padding:var(--panel-pad)}
+.cdr-embedded button{min-height:28px;border-radius:7px;padding:3px 9px;font-weight:500;cursor:pointer;transition:background .12s,border-color .12s}
+.cdr-embedded button:disabled{cursor:default;opacity:.5}
+.cdr-embedded input:not([type=checkbox]):not([type=radio]):not([type=color]),.cdr-embedded select,.cdr-embedded textarea{border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);font:inherit}
+.cdr-embedded input:focus-visible,.cdr-embedded select:focus-visible,.cdr-embedded textarea:focus-visible,.cdr-embedded button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.cdr-embedded .plugin-field{min-height:24px;margin:3px 0;gap:6px}
+.cdr-embedded .tool-actions{gap:4px;padding:4px 0}
+.cdr-embedded .feature-model-picker{margin-bottom:10px}
+.cdr-embedded .feature-model-picker select{height:30px}
+.cdr-embedded fieldset{border:1px solid var(--line);border-radius:8px}
+.cdr-embedded summary{color:var(--muted);cursor:pointer;padding:4px 0}
+.cdr-embedded [data-panel=imagegen] .field{display:flex;flex-direction:column;gap:5px;align-items:stretch}
+.cdr-embedded #imagePrompt{min-height:110px;resize:vertical;padding:8px}
+.dim-corners label{border-radius:5px}
+.dim-corners label:has(input:checked){background:var(--accent-soft);border-color:var(--accent)}
+.dim-corners label:has(input:focus-visible){outline:2px solid var(--accent)}
+/* 模型选择器和操作按钮挤在一排，而不是模型独占一整行——这一整块顶栏此前是两行，
+   且模型行给标签文字的 36px 经常比“模型”两个汉字实际渲染宽度还窄，看起来像被裁
+   掉了一角。"模型"文字改视觉隐藏（select 自带 aria-label，可访问性不丢）。图校
+   （.proof-actions）和 OCR（.ocr-action-row）都是模型 + 3 个按钮，共用同一套规则。 */
+.cdr-embedded .proof-actions,.cdr-embedded .ocr-action-row{display:grid;grid-template-columns:minmax(74px,1.3fr) repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.cdr-embedded .proof-actions>.feature-model-picker,.cdr-embedded .ocr-action-row>.feature-model-picker{grid-column:auto;display:flex;align-items:center;width:100%;min-width:0;min-height:30px;margin:0}
+.cdr-embedded .proof-actions>.feature-model-picker span,.cdr-embedded .ocr-action-row>.feature-model-picker span{display:none}
+.cdr-embedded .proof-actions>.feature-model-picker select,.cdr-embedded .ocr-action-row>.feature-model-picker select{width:100%;min-width:0;height:30px;box-sizing:border-box}
+.cdr-embedded .proof-actions>button,.cdr-embedded .proof-actions>.proof-check,.cdr-embedded .ocr-action-row>button{width:100%;min-width:0;min-height:30px;box-sizing:border-box;justify-content:center;margin:0;padding:3px}
+/* 说明/参数/结果分段折叠已按反馈整体去掉：面板改成固定的工具条 + 提示词行 + 跳转条 +
+   结果区直接铺开，不再有可折叠的标题。结果区仍需吃满面板剩余高度并自己滚动——两层
+   flex:1 1 0/min-height:0 缺一个都会导致结果区域不滚动。 */
+.cdr-embedded .proof-panel.active,.cdr-embedded .ocr-panel.active{display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.cdr-embedded .proof-panel.active>.proof-toolbar,.cdr-embedded .ocr-panel.active>.ocr-toolbar{flex:0 0 auto}
+/* P4-7: prompt-row is now wrapped in a <details class="prompt-fold">, so the flex-child
+   selector must target that wrapper — this is the exact selector-drift bug P2-5(d) hit
+   with .ocr-result-list, so it gets called out here rather than repeated silently. */
+.cdr-embedded .proof-panel.active>.prompt-fold,.cdr-embedded .ocr-panel.active>.prompt-fold{flex:0 0 auto}
+.cdr-embedded .ocr-panel.active>#ocrNotice{flex:0 0 auto}
+.cdr-embedded .proof-panel.active>.jump-strip,.cdr-embedded .ocr-panel.active>.jump-strip{flex:0 0 auto}
+/* P4-8: styles.css's height:19px loses to embedded.css's own `.cdr-embedded
+   button{min-height:28px}` (min-height beats height) plus its padding:3px 9px, so the
+   number sat high and off-center inside a taller-than-wide button instead of a circle.
+   inline-flex + center/center is the only reliable way to center a digit inside a
+   fixed-size circle across fonts — line-height alone drifts 1-2px in CJK fonts. */
+.cdr-embedded .jump-strip button{
+  min-height:0;width:auto;min-width:22px;height:18px;padding:0 6px;
+  display:inline-flex;align-items:center;justify-content:center;
+  line-height:1;border-radius:5px;
+  font-size:11px!important;font-weight:600;
+}
+.cdr-embedded .jump-strip{align-items:center;justify-content:flex-start;min-height:18px;padding:1px 0}
+.cdr-embedded .proof-panel.active>.result-stream{flex:1 1 0;min-height:0;overflow:auto}
+.cdr-embedded .ocr-panel.active>.ocr-result-list{flex:1 1 0;min-height:0;overflow:auto}
+/* P4-7: 默认收成一条 22px 的横条，和面板里其它 <details> 一个视觉语言。 */
+.cdr-embedded .prompt-fold{border:1px solid var(--line);border-radius:6px;background:var(--surface-soft)}
+.cdr-embedded .prompt-fold>summary{list-style:none;cursor:pointer;height:22px;line-height:22px;padding:0 8px;display:flex;align-items:center;gap:6px;font-size:11px!important}
+.cdr-embedded .prompt-fold>summary::-webkit-details-marker{display:none}
+.cdr-embedded .prompt-fold>summary::before{content:'▸';transition:transform .12s}
+.cdr-embedded .prompt-fold[open]>summary::before{transform:rotate(90deg)}
+.cdr-embedded .prompt-fold .fold-tail{margin-left:auto;color:var(--muted)}
+.cdr-embedded .prompt-fold>.prompt-row{padding:6px 8px}
+/* 用户反馈（本轮）：三个设置折叠（校对 / 图校 / 识别）原来各排各的——两列网格里
+   "超时"和"保存"挤在一格宽度上，标签、输入框、按钮三种高度混排，换行位置还随窗口宽度
+   乱跳。统一成一套：每项一行，标签固定宽度靠左，控件占满这一行的剩余宽度；勾选框单独
+   成排；「保存 / 恢复默认」永远是最后一排、左右各一半。三个折叠都套这一套，看着才规范。 */
+.prompt-row{display:flex;flex-direction:column;gap:7px}
+/* 标签在左、控件占满整行。模型下拉由 model-ui.js 注入，自带 .feature-model-picker，
+   结构（<label><span>模型</span><select></label>）和 .prompt-line 一致，一起套。 */
+.prompt-row :is(.prompt-line,.feature-model-picker){display:flex;align-items:center;gap:8px;margin:0;width:100%;min-width:0}
+.prompt-row :is(.prompt-line,.feature-model-picker)>span{flex:0 0 5.5em;min-width:0;color:var(--muted);white-space:nowrap;font-size:12px}
+.prompt-row :is(.prompt-line,.feature-model-picker)>:is(select,input,textarea){flex:1 1 auto;width:100%;min-width:0;max-width:none;box-sizing:border-box}
+.prompt-row .prompt-slot:empty{display:none}
+/* 提示词这种长标签放不进 5.5em 的标签列，改成标签在上、输入框占满整行。 */
+.prompt-row label.prompt-block{display:flex;flex-direction:column;gap:4px;margin:0}
+.prompt-row label.prompt-block>span{color:var(--muted);font-size:12px}
+.prompt-row textarea{width:100%;box-sizing:border-box;resize:vertical;padding:6px}
+.prompt-checks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.prompt-check{display:inline-flex;align-items:center;gap:6px;margin:0;white-space:nowrap;font-size:12px}
+/* 勾选框会吃到全局的 input{height:30px;padding:0 8px} + 边框圆角，被撑成一个大方块，
+   看着就是"框和字之间空一大截"。这里按 .inline-check 的既有尺寸把它还原成勾选框。 */
+.prompt-check input[type=checkbox]{flex:0 0 auto;width:14px;height:14px;margin:0;padding:0;border:0;background:none;accent-color:var(--accent)}
+/* 保存在左、恢复默认在右，两个等宽占满一行。 */
+.prompt-actions{display:flex;align-items:center;gap:8px}
+.prompt-actions>button{flex:1 1 0;min-width:0;margin:0}
+.prompt-actions-wide>button{flex:1 1 100%}
+.prompt-row [role=status]:empty{display:none}
+.export-section{padding:6px 0;border-bottom:1px solid var(--line)}
+.cdr-embedded [data-tool=export] .plugin-field{display:grid;grid-template-columns:72px minmax(0,1fr);margin:5px 0}
+.cdr-embedded [data-tool=export] .plugin-field input:not([type=checkbox]),.cdr-embedded [data-tool=export] .plugin-field select{width:100%;min-width:0;box-sizing:border-box}
+.export-pair{display:grid;grid-template-columns:1fr 1.25fr;gap:12px}
+.cdr-embedded [data-tool=export] .export-pair .plugin-field{display:flex;flex-direction:column;align-items:stretch;gap:3px}
+/* P4-3: checkboxes left-aligned in a single column, box before text (see .plugin-check
+   below) — replaces the old wrap-and-row-reverse layout that only export ever used. */
+.export-checks{display:grid;grid-template-columns:1fr;gap:5px;justify-items:start;padding:6px 0}
+.cdr-embedded .plugin-check{display:flex;align-items:center;gap:6px;margin:0;min-height:22px;cursor:pointer}
+.cdr-embedded .plugin-check input[type=checkbox]{flex:0 0 auto;width:14px;height:14px;margin:0}
+.cdr-embedded .plugin-check span{flex:1 1 auto;white-space:normal}
+#exportPickDir{width:100%}
+.cdr-embedded [data-tool=unify] .plugin-field{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:6px;margin:4px 0}
+.cdr-embedded [data-tool=unify] .plugin-field span{white-space:nowrap}
+.cdr-embedded [data-tool=unify] .plugin-field :is(select,input[type=number]){width:100%;min-width:0;flex:none;height:26px;box-sizing:border-box}
+.cdr-embedded [data-tool=layout] .plugin-field,.cdr-embedded [data-tool=center] .plugin-field{margin:2px 0}
+/* P4-5: 精确替换 — "提取源元素" 记录按钮与"元素替换尺寸"下拉同排、等高对齐 */
+.cdr-embedded .replace-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;margin:4px 0}
+.cdr-embedded .replace-head button{min-height:26px;white-space:nowrap}
+.cdr-embedded .replace-head .plugin-field{margin:0}
+.cdr-embedded .replace-head .plugin-field select{width:100%;min-width:0;height:26px}
+.cdr-embedded .center-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;margin:4px 0}
+.cdr-embedded .center-head button{min-height:26px;white-space:nowrap}
+.cdr-embedded .center-head .plugin-field{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center}
+.cdr-embedded .center-head .plugin-field input[type=number]{width:100%;min-width:0;flex:none;height:26px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-height:280px){
+ .cdr-embedded{--panel-pad:6px}
+ .cdr-embedded .plugin-field{min-height:0;margin:2px 0}
+ .cdr-embedded .tool-actions{padding:3px 0;gap:4px}
+ .cdr-embedded .group-row .plugin-field{margin:0}
+ .cdr-embedded .group-row{row-gap:0;margin-top:0;margin-bottom:0}
+ .cdr-embedded summary{padding:0}
+ .cdr-embedded button{min-height:24px;padding:1px 6px}
+}
+
+/* User-selected typography must win over compact-panel defaults. */
+[hidden]{display:none!important}
+.cdr-embedded :is(button,input,select,textarea,label,p,legend,summary,.plugin-field span,.dim-field span){font-family:var(--content-font-family)!important;font-size:var(--content-font-size)!important}
+.cdr-embedded :is(input,select,button){min-height:1.9em;height:auto}
+.cdr-embedded .dim-corners{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));column-gap:15px;row-gap:3px;height:78px;align-content:center;justify-items:center}
+.cdr-embedded .dim-corners label{width:38px}
+/* P4-6: this !important border reset used to erase the earlier .dim-corners label
+   border-radius/:has(input:checked) rules almost entirely — only the barely-visible
+   background tint survived, which is why clicking a corner "did nothing" visually. */
+.cdr-embedded .dim-corners label{min-height:0;background:transparent;border:1px solid transparent;border-radius:5px}
+.cdr-embedded .dim-corners label:has(input:checked){background:var(--accent-soft)!important;border-color:var(--accent)!important;box-shadow:inset 0 0 0 1px var(--accent)}
+.cdr-embedded .dim-corners label:has(input:checked) svg{color:var(--accent)}
+.cdr-embedded .dim-corners label:hover{border-color:var(--line-strong)}
+.cdr-embedded .dim-corners label:has(input:focus-visible){outline:2px solid var(--accent)}
+.cdr-embedded .dim-corners svg{width:100%;height:100%;max-width:38px;margin:0}
+/* 必须覆盖 .cdr-embedded :is(input,select,button){min-height:1.9em} */
+.cdr-embedded .dim-actions button{min-height:0;height:24px;flex:none;padding:0 4px}
+.cdr-embedded .dim-top .dim-field select{width:100%;min-width:0}
+.cdr-embedded .dim-field{grid-template-columns:4.5em minmax(0,1fr)}
+.cdr-embedded .ocr-actions{display:flex;gap:4px;flex-wrap:wrap}
+.cdr-embedded .ocr-actions>*{min-width:0;flex:1;padding:3px}
+.cdr-embedded input:is([type=checkbox],[type=radio]){min-height:0!important}
+.cdr-embedded .dim-top .dim-check{white-space:nowrap;gap:2px}
+
+/* 4.9.9: content rows follow controls; result list receives remaining height. */
+.cdr-embedded .ocr-result-list{align-content:start}
+/* P2-5d: long OCR text used to have no cap at all (just wrapped forever) or a fixed
+   30px cutoff depending on version; cap at 6 lines with a tap-to-expand affordance
+   instead of either extreme. */
+.cdr-embedded .ocr-replace-row .ocr-block{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;align-items:unset;min-height:0;line-height:1.4;overflow:hidden;cursor:pointer}
+.cdr-embedded .ocr-replace-row .ocr-block.expanded{-webkit-line-clamp:unset;overflow:visible}
+.cdr-embedded .ocr-result-pending{color:var(--muted)}
+.cdr-embedded .proof-table{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 36px}
+.cdr-embedded .proof-reason{text-align:center;font-size:18px}
+.cdr-embedded .dim-top{grid-template-columns:minmax(0,1fr) 52px}

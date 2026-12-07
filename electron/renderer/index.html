@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <script src="../plugin/image-models.js"></script>
+  <script src="../plugin/features.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CDR Tools</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./plugin.css" />
+  <link rel="stylesheet" href="./plugin-overrides.css" />
+  <link rel="stylesheet" href="./embedded.css" />
+  <link rel="stylesheet" href="./fluent.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="utility-bar">
+      <label class="pin-control">
+        <input id="topmostToggle" type="checkbox" />
+        <span>置顶</span>
+      </label>
+      <div class="utility-actions">
+        <button id="settingsBtn" type="button">设置</button>
+        <button id="themeBtn" type="button">深色</button>
+        <button id="exitBtn" class="danger" type="button">退出</button>
+      </div>
+    </header>
+
+    <p id="hostNotice" class="host-notice" role="alert" hidden></p>
+
+    <nav class="tabs" id="tabs" aria-label="主功能"></nav>
+
+    <main class="content">
+      <section class="panel active" data-panel="calc">
+        <div class="calc-stack" id="calcStack">
+          <section class="calc-pane calc-input-pane">
+            <textarea id="calcInput" spellcheck="false" placeholder="每行输入一个或多个数字"></textarea>
+            <div class="calc-controls">
+              <label class="plate-row compact-field">
+                <span>总排数</span>
+                <input id="plateCountInput" type="number" min="1" step="1" value="33" />
+              </label>
+              <label class="size-start-row compact-field">
+                <span>码数</span>
+                <input id="sizeStartInput" type="number" step="0.5" value="5" />
+              </label>
+              <label class="half-size-row">
+                <input id="includeHalfSizeCheck" type="checkbox" checked />
+                <span>含半码</span>
+              </label>
+              <div class="button-row calc-buttons" aria-label="计算操作">
+                <button class="primary" data-calc="layout" type="button">排版</button>
+                <button data-calc="sum" type="button">求和</button>
+                <button data-calc="divide" type="button">连除</button>
+                <button data-calc="resultToInput" type="button">结果</button>
+                <button data-calc="clear" type="button">清空</button>
+              </div>
+            </div>
+          </section>
+          <div id="calcSplitter" class="splitter" role="separator" aria-label="调整数据和结果区域高度"></div>
+
+          <section class="calc-pane calc-result-pane">
+            <div class="pane-title calc-result-title"><span id="calcStatusText">等待输入</span></div>
+            <div id="calcOutput" class="calc-output" aria-label="计算结果"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="panel check-panel" data-panel="check">
+        <div class="check-tools">
+          <div class="check-row">
+            <button id="loadCompareBtn" type="button">1 · 读取 CDR 文本</button>
+            <button id="loadMainBtn" type="button">2 · 导入主稿校对</button>
+          </div>
+          <div class="check-row">
+            <button id="resetCheckBtn" type="button">重置</button>
+            <button id="exportCheckBtn" type="button">导出</button>
+          </div>
+        </div>
+        <!-- 用户反馈：校对也要有一个和图校同款的「校对设置」折叠，把方式/模型/提示词/
+             各种开关都收进去，默认收起。summary 右侧的 tail 收起时也能看到当前模式和
+             超时，不用展开就一无所知（updatePromptFoldTail 的既有约定）。 -->
+        <details class="prompt-fold" id="checkPromptFold">
+          <summary>校对设置<span class="fold-tail" id="checkPromptTail">默认</span></summary>
+          <div class="prompt-row">
+            <label class="prompt-line"><span>校对方式</span><select id="checkModeSelect">
+              <option value="exact">精确匹配（本地，不联网）</option>
+              <option value="ai">AI 智能校对（调用模型，按量计费）</option>
+            </select></label>
+            <!-- 模型下拉由 model-ui.js 注入到这里；它自带 .feature-model-picker，在
+                 .prompt-row 里跟着上下两行用同一套「标签在左、控件占满整行」的排版。 -->
+            <div id="checkModelSlot" class="prompt-slot"></div>
+            <!-- 用户反馈：顶部那个「当前页」下拉从面板第一行收进设置里，功能不变。 -->
+            <label class="prompt-line"><span>校对范围</span><select id="cdrTextScope"><option value="page">当前页</option><option value="selection">当前选中</option><option value="document">全文档</option></select></label>
+            <label class="prompt-block"><span>补充校对要求（留空使用内置提示词）</span><textarea id="checkPromptInput" rows="3"></textarea></label>
+            <div class="prompt-checks">
+              <label class="prompt-check"><input id="ignorePuncCheck" type="checkbox" /><span>忽略标点</span></label>
+              <label class="prompt-check"><input id="ignoreCaseCheck" type="checkbox" /><span>忽略大小写</span></label>
+            </div>
+            <label class="prompt-line"><span>超时（秒）</span><input id="checkTimeoutInput" type="number" min="30" max="600" value="120"></label>
+            <div class="prompt-actions">
+              <button id="checkPromptSave" class="primary" type="button">保存</button>
+              <button id="checkPromptReset" type="button">恢复默认</button>
+            </div>
+            <span id="checkPromptStatus" role="status"></span>
+          </div>
+        </details>
+        <progress id="checkProgress" value="0" max="100" hidden></progress>
+        <!-- 用户反馈：「上一条/下一条」整排去掉，改成结果里逐条点击定位；状态和结果都
+             等到真的有内容再出现，空面板上不留占位文字。 -->
+        <p id="checkStatus" class="check-status" role="status" hidden></p>
+        <div id="checkResult" class="result-text check-result-view" role="region" aria-label="校对结果" hidden></div>
+      </section>
+
+      <section class="panel proof-panel" data-panel="proof">
+        <div class="proof-toolbar">
+          <div class="proof-actions">
+            <!-- 第六轮 W3：忽略空格搬到 设置 → 引擎 → 图校。这一行只剩两个按钮，正好等分。 -->
+            <button id="captureProofBtn" class="primary" type="button">截图图校</button>
+            <button id="clearProofBtn" type="button">清空</button>
+          </div>
+        </div>
+        <!-- P4-7: default-collapsed, same pattern as OCR's "耗时详情" <details> — keeps
+             the panel from opening on a ~150px settings block nobody usually needs. -->
+        <details class="prompt-fold" id="proofPromptFold">
+          <summary>校对设置<span class="fold-tail" id="proofPromptTail">默认</span></summary>
+          <div class="prompt-row">
+            <label class="prompt-block"><span>补充校对要求（留空使用内置提示词）</span><textarea id="proofPromptInput" rows="3"></textarea></label>
+            <label class="prompt-line"><span>超时（秒）</span><input id="proofTimeoutInput" type="number" min="15" max="180" value="90"></label>
+            <label class="prompt-line" title="同时校对几张截图；连续截图时后面的不必等前一张返回"><span>并发</span><input id="proofConcurrencyInput" type="number" value="3" min="1" max="5"></label>
+            <div class="prompt-actions"><button id="proofPromptSave" class="primary" type="button">保存</button><button id="proofPromptReset" type="button">恢复默认</button></div>
+            <span id="proofPromptStatus" role="status"></span>
+          </div>
+        </details>
+        <div class="jump-strip" id="jumpStrip" aria-label="图校结果跳转"></div>
+        <div class="result-stream" id="resultStream">
+          <div class="empty-state">截图后自动识别并校对两侧内容。</div>
+        </div>
+      </section>
+
+      <section class="panel ocr-panel" data-panel="ocr">
+        <select id="ocrModelSelect" hidden>
+          <option>PaddleOCR-VL-1.6</option>
+          <option>PP-OCRv6</option>
+          <option>OpenAI</option><option>Gemini</option>
+        </select>
+        <div class="ocr-toolbar">
+          <div class="ocr-action-row">
+            <button id="ocrCaptureBtn" class="primary" type="button">截图</button>
+            <button id="ocrClearBtn" type="button">清空</button>
+            <button id="ocrSettingsJumpBtn" type="button" title="用 OCR 顶部选中的模型发一次很短的请求，测量首 token 延迟；会产生少量 API 费用，不上传 CDR 内容">测速</button>
+          </div>
+        </div>
+        <details class="prompt-fold" id="ocrPromptFold">
+          <summary>识别设置<span class="fold-tail" id="ocrPromptTail">默认</span></summary>
+          <div class="prompt-row">
+            <label class="prompt-block"><span>补充识别要求（留空使用内置提示词）</span><textarea id="ocrPromptInput" rows="3"></textarea></label>
+            <label class="prompt-line"><span>超时（秒）</span><input id="ocrTimeoutInput" type="number" min="10" max="600"></label>
+            <label class="prompt-line"><span>并发</span><input id="ocrConcurrencyInput" type="number" value="3" min="1" max="5"></label>
+            <div class="prompt-actions prompt-actions-wide"><button id="ocrLatencyBtn" type="button">测试接口延迟</button></div>
+            <div class="prompt-actions"><button id="ocrPromptSave" class="primary" type="button">保存</button><button id="ocrPromptReset" type="button">恢复默认</button></div>
+            <span id="ocrPromptStatus" role="status"></span>
+          </div>
+        </details>
+        <div id="ocrNotice" class="ocr-notice" role="status"></div>
+        <div class="jump-strip" id="ocrJumpStrip" aria-label="OCR 结果跳转"></div>
+        <div id="ocrResultList" class="ocr-result-list"></div>
+      </section>
+      <section class="panel settings-panel" data-panel="settings">
+        <div class="settings-head">
+          <h2>全局设置</h2>
+          <button id="backToMainBtn" type="button">返回</button>
+        </div>
+        <div class="settings-tabs">
+          <button class="settings-tab active" data-settings-tab="engineSettings" type="button">引擎</button>
+          <button class="settings-tab" data-settings-tab="generalSettings" type="button">外观</button>
+        </div>
+
+        <div class="settings-pages">
+          <section class="settings-page active" data-settings-page="engineSettings">
+            <fieldset>
+              <legend>PaddleOCR-VL-1.6</legend>
+              <label class="field"><span>API URL</span><input id="vlApiUrlInput" /></label>
+              <label class="field"><span>Token</span><input id="vlTokenInput" type="password" /></label>
+            </fieldset>
+            <fieldset>
+              <legend>PP-OCRv6</legend>
+              <label class="field"><span>API URL</span><input id="v5ApiUrlInput" /></label>
+              <label class="field"><span>Token</span><input id="v5TokenInput" type="password" /></label>
+            </fieldset>
+            <fieldset>
+              <legend>OpenAI 视觉引擎</legend>
+              <label class="field"><span>API URL</span><input id="openaiOcrApiUrlInput" /></label>
+              <label class="field"><span>Token</span><input id="openaiOcrTokenInput" type="password" /></label>
+              <label class="field model-field">
+                <span>模型</span>
+                <div class="model-picker">
+                  <select id="openaiModelSelect"></select>
+                  <input id="openaiOcrModelInput" placeholder="手动输入模型" />
+                  <button id="fetchOpenaiModelsBtn" type="button">拉取</button>
+                </div>
+              </label>
+              <label class="field reasoning-field">
+                <span>推理强度</span>
+                <div class="reasoning-picker">
+                  <select id="proofReasoningInput">
+                    <option value="low">low</option>
+                    <option value="medium">medium</option>
+                    <option value="high">high</option>
+                    <option value="xhigh">xhigh</option>
+                  </select>
+                  <button id="proofModelTestBtn" type="button">测试 OpenAI</button>
+                </div>
+              </label>
+            </fieldset>
+            <fieldset>
+              <legend>运行参数</legend>
+              <label class="field"><span>OCR 引擎</span><select id="defaultOcrModelInput"><option>PaddleOCR-VL-1.6</option><option>PP-OCRv6</option><option>OpenAI</option><option>Gemini</option></select></label>
+              <label class="field"><span>并发数</span><input id="defaultConcurrencyInput" type="number" min="1" max="5" /></label>
+            </fieldset>
+            <!-- 用户反馈：校对的这些开关不要放在全局设置页，而要像图校那样收进校对面板
+                 自己的「校对设置」折叠里（见 data-panel="check" 的 #checkPromptFold）。
+                 这里原来那个 fieldset 已整体搬走，id 保持不变，别在两处各留一份。 -->
+            <!-- 第六轮 W3：图校的「忽略空格」原来挂在面板工具条上和按钮抢宽度；它本来就
+                 是设置项（proofConfig() 一直在读 settings.proof.ignoreSpaces），面板上那个
+                 只是前端副本。默认勾选（后端是 !==false）。 -->
+            <fieldset>
+              <legend>图校</legend>
+              <label class="field inline-check"><input id="proofIgnoreSpaceCheck" type="checkbox" checked /><span>忽略空格</span></label>
+            </fieldset>
+
+          </section>
+
+          <section class="settings-page" data-settings-page="generalSettings">
+            <fieldset class="general-fieldset">
+              <legend>外观与常规</legend>
+              <label class="field"><span>主题</span><select id="themeSelect"><option value="light">浅色</option><option value="dark">深色</option></select></label>
+              <label class="field"><span>成功提示音</span><select id="soundSelect"><option>Silent</option><option>System</option><option>Ding</option><option>Coin</option><option>LevelUp</option><option>Tech</option></select></label>
+              <label class="field"><span>提示音量</span><input id="soundVolumeInput" type="range" min="0" max="300" /></label>
+              <label class="field"><span>内容字体大小</span><input id="fontSizeInput" type="number" min="8" max="24" /></label>
+              <label class="field"><span>内容字体</span><select id="fontFamilyInput"><option>Microsoft YaHei UI</option><option>Segoe UI</option><option>Consolas</option><option>SimSun</option></select></label>
+              <label class="field inline-check"><input id="toastCheck" type="checkbox" /><span>显示右下角通知</span></label>
+              <label class="field inline-check"><input id="closeTrayCheck" type="checkbox" /><span>关闭按钮最小化到托盘</span></label>
+              <label class="field"><span>同时打开窗口上限</span><input id="maxVisibleWindowsInput" type="number" min="0" max="15" /></label>
+              <p class="hub-help">每个功能窗口都要占一到两个渲染进程（实测 13 个窗口 = 27 个进程、约 2.7GB 内存），开得越多插件越慢。超过这个数时，最久没用的那个会被<b>隐藏</b>（不是关闭，工具栏点一下就回来，内容还在）。填 0 表示不限制。</p>
+              <label class="field inline-check"><input id="dockEnabledCheck" type="checkbox" /><span>窗口组合（实验性）</span></label>
+              <p class="hub-help">开启后可以把多个功能窗口拖到一起，用标签页或上下堆叠的方式组合显示。<b>保存后需要完全退出并重新打开 CDR 才会生效</b>（插件启动时才会决定要不要用组合模式）。是否稳定还未在真实 CDR 环境里验证过，如遇到窗口显示异常，关闭此项并重启即可恢复到原来的独立窗口模式。</p>
+            </fieldset>
+          </section>
+        </div>
+        <button id="saveSettingsBtn" class="primary save-settings" type="button">保存设置</button>
+      </section>
+    </main>
+  </div>
+  <script src="./dimensions-ui.js"></script><script src="./model-ui.js"></script>
+  <script src="./image-ui.js"></script>
+  <script src="./plugin-ui.js"></script>
+  <script src="./renderer.js"></script>
+</body>
+</html>
